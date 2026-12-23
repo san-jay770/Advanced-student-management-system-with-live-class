@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Course{% else %}Create Course{% endif %} | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{% if is_edit %}Edit Course{% else %}Create New Course{% endif %}</h1>
+        <p class="page-subtitle">
+            {% if is_edit %}
+                Update details or visibility for "{{ course.title }}".
+            {% else %}
+                Publish a new course so students can enroll and attend your live classes.
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="form-card">
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <ul class="errorlist" style="margin-bottom: 1rem;">
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="form-field">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}{{ form.title.errors }}{% endif %}
+        </div>
+
+        <div class="form-field">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}{{ form.description.errors }}{% endif %}
+        </div>
+
+        <div class="checkbox-field">
+            {{ form.is_published }}
+            <label for="{{ form.is_published.id_for_label }}">Publish course immediately (visible to students)</label>
+            {% if form.is_published.errors %}{{ form.is_published.errors }}{% endif %}
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">
+                {% if is_edit %}Save Changes{% else %}Create Course{% endif %}
+            </button>
+            {% if is_edit %}
+                <a href="{% url 'course_detail' course.id %}" class="btn btn-secondary">Cancel</a>
+            {% else %}
+                <a href="{% url 'course_list' %}" class="btn btn-secondary">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Student Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ request.user.username }}. Track your courses and upcoming live sessions.</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'course_list' %}" class="btn btn-primary">Browse Courses</a>
+        <a href="{% url 'live_class_list' %}" class="btn btn-secondary">All Live Classes</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Enrolled Courses</div>
+        <div class="stat-value">{{ enrollments|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Upcoming Live Classes</div>
+        <div class="stat-value">{{ upcoming_live_classes|length }}</div>
+    </div>
+</div>
+
+<div class="section-header">
+    <h2 class="section-title">Upcoming Live Classes</h2>
+    <a href="{% url 'live_class_list' %}" class="btn btn-secondary btn-sm">View Schedule</a>
+</div>
+
+{% if upcoming_live_classes %}
+<div class="card-grid">
+    {% for live_class in upcoming_live_classes %}
+    <article class="card">
+        <div>
+            <div class="card-header-row">
+                <h3 class="card-title">{{ live_class.title }}</h3>
+                <span class="badge badge-primary">Upcoming</span>
+            </div>
+            <p class="card-text">{{ live_class.description|truncatewords:22 }}</p>
+            <div class="card-meta">
+                <span><strong>Course:</strong> <a href="{% url 'course_detail' live_class.course.id %}">{{ live_class.course.title }}</a></span>
+                <span><strong>Instructor:</strong> {{ live_class.instructor.username }}</span>
+                <span><strong>Scheduled:</strong> {{ live_class.scheduled_at|date:"M d, Y · H:i" }}</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{{ live_class.meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+                Join Live Class
+            </a>
+            <a href="{% url 'course_detail' live_class.course.id %}" class="btn btn-secondary btn-sm">Course Page</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No upcoming live classes</h3>
+    <p>When your instructors schedule live sessions for your enrolled courses, they will appear here.</p>
+    <a href="{% url 'course_list' %}" class="btn btn-secondary btn-sm">Explore More Courses</a>
+</div>
+{% endif %}
+
+<div class="section-header">
+    <h2 class="section-title">My Enrolled Courses</h2>
+</div>
+
+{% if enrollments %}
+<div class="card-grid">
+    {% for enrollment in enrollments %}
+    <article class="card">
+        <div>
+            <div class="card-header-row">
+                <h3 class="card-title">
+                    <a href="{% url 'course_detail' enrollment.course.id %}">{{ enrollment.course.title }}</a>
+                </h3>
+                <span class="badge badge-success">Enrolled</span>
+            </div>
+            <p class="card-text">{{ enrollment.course.description|truncatewords:24 }}</p>
+            <div class="card-meta">
+                <span><strong>Instructor:</strong> {{ enrollment.course.instructor.username }}</span>
+                <span><strong>Enrolled on:</strong> {{ enrollment.enrolled_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{% url 'course_detail' enrollment.course.id %}" class="btn btn-primary btn-sm">Open Course</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>You have not enrolled in any courses yet</h3>
+    <p>Browse our course catalog to enroll and join upcoming live classes.</p>
+    <a href="{% url 'course_list' %}" class="btn btn-primary">Browse Available Courses</a>
+</div>
+{% endif %}
+{% endblock %}

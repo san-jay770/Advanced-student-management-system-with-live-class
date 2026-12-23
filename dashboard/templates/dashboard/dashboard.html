@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <h1>Welcome, {{ request.user.username }}</h1>
+    <p>Open your role-specific dashboard or browse available courses.</p>
+    <div class="btn-group" style="justify-content: center;">
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard</a>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">Browse Courses</a>
+    </div>
+</div>
+{% endblock %}

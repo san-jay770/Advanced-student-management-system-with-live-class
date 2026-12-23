@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Schedule Live Class | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Schedule Live Class</h1>
+        <p class="page-subtitle">Create a live classroom session for one of your courses.</p>
+    </div>
+    <a href="{% url 'live_class_list' %}" class="btn btn-secondary">Back to Live Classes</a>
+</div>
+
+{% if not has_courses %}
+<div class="empty-state">
+    <h3>Create a Course First</h3>
+    <p>You need at least one course before you can schedule a live class.</p>
+    <a href="{% url 'create_course' %}" class="btn btn-primary">Create a Course</a>
+</div>
+{% else %}
+<div class="form-card">
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <ul class="errorlist" style="margin-bottom: 1rem;">
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <span class="help-text">{{ field.help_text }}</span>
+            {% endif %}
+            {% if field.errors %}{{ field.errors }}{% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Create Live Class</button>
+            <a href="{% url 'live_class_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

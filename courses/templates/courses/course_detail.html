@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="btn-group" style="margin-bottom: 0.5rem;">
+            <a href="{% url 'course_list' %}" class="btn btn-secondary btn-sm">&larr; Back to Courses</a>
+            {% if is_owner %}
+                {% if course.is_published %}
+                    <span class="badge badge-success">Published</span>
+                {% else %}
+                    <span class="badge badge-warning">Draft (Unpublished)</span>
+                {% endif %}
+            {% endif %}
+        </div>
+        <h1 class="page-title">{{ course.title }}</h1>
+        <p class="page-subtitle">
+            Instructor: <strong>{{ course.instructor.username }}</strong>
+            &middot; Created {{ course.created_at|date:"M d, Y" }}
+        </p>
+    </div>
+
+    {% if is_owner %}
+    <div class="btn-group">
+        <a href="{% url 'edit_course' course.id %}" class="btn btn-secondary">Edit Course</a>
+        <a href="{% url 'create_live_class' %}" class="btn btn-success">+ Schedule Live Class</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card" style="margin-bottom: 1.75rem;">
+    <div>
+        <h2 class="section-title" style="margin-bottom: 0.75rem;">Course Overview</h2>
+        <p style="margin-bottom: 1rem; white-space: pre-line;">{{ course.description }}</p>
+    </div>
+    <div class="card-footer">
+        {% if user.is_authenticated %}
+            {% if profile and profile.role == 'STUDENT' %}
+                {% if is_enrolled %}
+                    <span class="badge badge-success">You are enrolled in this course</span>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Go to My Dashboard</a>
+                {% else %}
+                    <form method="POST" action="{% url 'enroll_course' course.id %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Enroll Now</button>
+                    </form>
+                {% endif %}
+            {% elif profile and profile.role == 'INSTRUCTOR' %}
+                <span class="badge badge-muted">Instructor accounts cannot enroll as students</span>
+            {% else %}
+                <span class="badge badge-muted">Student role required to enroll</span>
+            {% endif %}
+        {% else %}
+            <span class="card-meta">Sign in with a student account to enroll in this course.</span>
+            <div class="btn-group">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login to Enroll</a>
+                <a href="{% url 'register' %}" class="btn btn-secondary btn-sm">Register</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="section-header">
+    <h2 class="section-title">Course Live Classes</h2>
+</div>
+
+{% if can_view_live_classes %}
+    {% if live_classes %}
+    <div class="card-grid">
+        {% for live_class in live_classes %}
+        <article class="card">
+            <div>
+                <div class="card-header-row">
+                    <h3 class="card-title">{{ live_class.title }}</h3>
+                    {% if live_class.scheduled_at >= now %}
+                        <span class="badge badge-primary">Upcoming</span>
+                    {% else %}
+                        <span class="badge badge-muted">Past</span>
+                    {% endif %}
+                </div>
+                <p class="card-text">{{ live_class.description }}</p>
+                <div class="card-meta">
+                    <span><strong>Scheduled:</strong> {{ live_class.scheduled_at|date:"M d, Y · H:i" }}</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ live_class.meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+                    Join Live Class
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No live classes scheduled for this course</h3>
+        <p>Live sessions scheduled for this course will appear here.</p>
+    </div>
+    {% endif %}
+{% else %}
+<div class="empty-state">
+    <h3>Enroll to Access Live Classes</h3>
+    <p>Live class schedules and meeting links are visible only to enrolled students and the course instructor.</p>
+</div>
+{% endif %}
+{% endblock %}

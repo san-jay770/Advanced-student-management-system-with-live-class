@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Dashboard | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Account Overview</h1>
+        <p class="page-subtitle">Signed in as {{ request.user.username }}</p>
+    </div>
+</div>
+
+{% if is_superuser %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Courses</div>
+        <div class="stat-value">{{ total_courses }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Live Classes</div>
+        <div class="stat-value">{{ total_live_classes }}</div>
+    </div>
+</div>
+
+<div class="empty-state">
+    <h3>Administrator Account</h3>
+    <p>
+        Your superuser account does not have a Student or Instructor profile assigned yet.
+        You can manage all users, profiles, courses, and live classes from Django Admin,
+        or assign a profile to your user there.
+    </p>
+    <div class="btn-group" style="justify-content: center;">
+        <a href="/admin/" class="btn btn-primary">Open Django Admin</a>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">Browse Courses</a>
+        <a href="{% url 'live_class_list' %}" class="btn btn-secondary">View Live Classes</a>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>Profile Setup Incomplete</h3>
+    <p>
+        {% if invalid_role %}
+            Your account has an unrecognized role ({{ invalid_role }}).
+        {% else %}
+            No Student or Instructor profile is currently linked to your account.
+        {% endif %}
+        Please contact an administrator to assign your LMS role.
+    </p>
+    <a href="{% url 'course_list' %}" class="btn btn-primary">Browse Public Courses</a>
+</div>
+{% endif %}
+{% endblock %}

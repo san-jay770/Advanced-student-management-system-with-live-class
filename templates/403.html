@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <h1>403 — Access Denied</h1>
+    <p>You do not have permission to view this page.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+</div>
+{% endblock %}

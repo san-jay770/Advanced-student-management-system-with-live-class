@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Instructor Dashboard | Advanced LMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Instructor Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ request.user.username }}. Manage your courses and live classroom sessions.</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'create_course' %}" class="btn btn-primary">+ Create Course</a>
+        <a href="{% url 'create_live_class' %}" class="btn btn-success">+ Schedule Live Class</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">My Courses</div>
+        <div class="stat-value">{{ courses|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Live Classes</div>
+        <div class="stat-value">{{ live_classes|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Upcoming Sessions</div>
+        <div class="stat-value">{{ upcoming_live_classes|length }}</div>
+    </div>
+</div>
+
+<div class="section-header">
+    <h2 class="section-title">My Courses</h2>
+    <a href="{% url 'course_list' %}" class="btn btn-secondary btn-sm">View Public Catalog</a>
+</div>
+
+{% if courses %}
+<div class="card-grid">
+    {% for course in courses %}
+    <article class="card">
+        <div>
+            <div class="card-header-row">
+                <h3 class="card-title">
+                    <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+                </h3>
+                {% if course.is_published %}
+                    <span class="badge badge-success">Published</span>
+                {% else %}
+                    <span class="badge badge-warning">Draft</span>
+                {% endif %}
+            </div>
+            <p class="card-text">{{ course.description|truncatewords:24 }}</p>
+            <div class="card-meta">
+                <span><strong>Live Classes:</strong> {{ course.live_classes.count }}</span>
+                <span><strong>Students Enrolled:</strong> {{ course.enrollment_set.count }}</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{% url 'course_detail' course.id %}" class="btn btn-secondary btn-sm">View Details</a>
+            <a href="{% url 'edit_course' course.id %}" class="btn btn-primary btn-sm">Edit Course</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>You haven't created any courses yet</h3>
+    <p>Create your first course to start enrolling students and scheduling live classes.</p>
+    <a href="{% url 'create_course' %}" class="btn btn-primary">Create Your First Course</a>
+</div>
+{% endif %}
+
+<div class="section-header">
+    <h2 class="section-title">My Live Classes</h2>
+    <a href="{% url 'live_class_list' %}" class="btn btn-secondary btn-sm">Manage Live Classes</a>
+</div>
+
+{% if live_classes %}
+<div class="card-grid">
+    {% for live_class in live_classes %}
+    <article class="card">
+        <div>
+            <div class="card-header-row">
+                <h3 class="card-title">{{ live_class.title }}</h3>
+                {% if live_class.scheduled_at >= now %}
+                    <span class="badge badge-primary">Upcoming</span>
+                {% else %}
+                    <span class="badge badge-muted">Past</span>
+                {% endif %}
+            </div>
+            <p class="card-text">{{ live_class.description|truncatewords:22 }}</p>
+            <div class="card-meta">
+                <span><strong>Course:</strong> <a href="{% url 'course_detail' live_class.course.id %}">{{ live_class.course.title }}</a></span>
+                <span><strong>Scheduled:</strong> {{ live_class.scheduled_at|date:"M d, Y · H:i" }}</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{{ live_class.meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+                Open Meeting Link
+            </a>
+            <a href="{% url 'course_detail' live_class.course.id %}" class="btn btn-secondary btn-sm">View Course</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No live classes scheduled yet</h3>
+    <p>Schedule an interactive live session for one of your courses.</p>
+    <a href="{% url 'create_live_class' %}" class="btn btn-success">Schedule Live Class</a>
+</div>
+{% endif %}
+{% endblock %}
